@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            background-color: #0d1117;
+            color: #e6edf3;
+            min-height: 100vh;
+        }
+
+        .header {
+            background-color: #161b22;
+            border-bottom: 1px solid #30363d;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 400;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .user-info {
+            font-size: 14px;
+            color: #7d8590;
+        }
+
+        .logout-btn {
+            padding: 5px 16px;
+            font-size: 14px;
+            background-color: #21262d;
+            color: #e6edf3;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .logout-btn:hover {
+            background-color: #30363d;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 32px;
+        }
+
+        .welcome-message {
+            font-size: 32px;
+            font-weight: 400;
+            margin-bottom: 16px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+
+        .dashboard-card {
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 24px;
+        }
+
+        .dashboard-card h2 {
+            font-size: 20px;
+            font-weight: 400;
+            margin-bottom: 16px;
+        }
+
+        .dashboard-card p {
+            color: #7d8590;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            background-color: #2da44e;
+            color: white;
+            border: 1px solid rgba(240, 246, 252, 0.1);
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #2ea043;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Welcome Back! 🎉</h1>
+        <div class="user-menu">
+            <div class="user-info" id="userInfo">Loading...</div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="welcome-message">Dashboard</div>
+        <p style="color: #7d8590; font-size: 16px;">You're successfully logged in!</p>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <h2>🎯 Quick Actions</h2>
+                <p>Explore the API endpoints and manage your data.</p>
+                <br>
+                <a href="/api/health" class="btn" target="_blank">API Status</a>
+            </div>
+
+            <div class="dashboard-card">
+                <h2>📊 Your Data</h2>
+                <p>View and manage your users and posts.</p>
+                <br>
+                <a href="/api/users" class="btn" target="_blank">View Users</a>
+                <a href="/api/posts" class="btn" target="_blank" style="margin-left: 8px;">View Posts</a>
+            </div>
+
+            <div class="dashboard-card">
+                <h2>🔐 Authentication</h2>
+                <p>You're authenticated via JWT and Session.</p>
+                <br>
+                <button class="btn" onclick="checkAuth()">Check Auth Status</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check authentication status
+        async function checkAuth() {
+            try {
+                const response = await fetch('/api/auth/me');
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert('✅ You are authenticated!\n\nUser: ' + data.data.name + '\nEmail: ' + data.data.email);
+                } else {
+                    alert('❌ Not authenticated. Redirecting to login...');
+                    window.location.href = '/login';
+                }
+            } catch (error) {
+                console.error('Auth check error:', error);
+                alert('Error checking authentication');
+            }
+        }
+
+        // Logout function
+        function logout() {
+            fetch('/api/auth/logout', {
+                method: 'POST',
+                credentials: 'include'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    localStorage.removeItem('authToken');
+                    window.location.href = '/login';
+                }
+            })
+            .catch(error => {
+                console.error('Logout error:', error);
+                localStorage.removeItem('authToken');
+                window.location.href = '/login';
+            });
+        }
+
+        // Load user info on page load
+        async function loadUserInfo() {
+            try {
+                const response = await fetch('/api/auth/me');
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('userInfo').textContent = 
+                        `${data.data.name} (${data.data.email})`;
+                } else {
+                    document.getElementById('userInfo').textContent = 'Not logged in';
+                }
+            } catch (error) {
+                console.error('Error loading user info:', error);
+                document.getElementById('userInfo').textContent = 'Error loading info';
+            }
+        }
+
+        // Load user info when page loads
+        loadUserInfo();
+    </script>
+</body>
+</html>
+
